@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["days/*"]
+
+[workspace.lints.clippy]
+pedantic = "warn"
+
+[profile.release]
+debug = true # keep symbols so flamegraphs are readable (Day 26)
