@@ -1,3 +1,5 @@
+use std::mem;
+
 pub struct Stack<T> {
     elements: Vec<T>,
 }
@@ -39,8 +41,16 @@ impl<T> Stack<T> {
         self.elements.is_empty()
     }
 
-    pub fn drain(&mut self) {
-        std::mem::take(&mut self.elements);
+    pub fn drain(&mut self) -> Vec<T> {
+        mem::take(&mut self.elements)
+    }
+}
+
+impl<T> IntoIterator for Stack<T> {
+    type Item = T;
+    type IntoIter = std::vec::IntoIter<T>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.elements.into_iter()
     }
 }
 
@@ -88,8 +98,15 @@ mod tests {
         assert_eq!(peek_mut, Some(&mut 1));
 
         assert!(!stack.is_empty());
+    }
 
-        stack.drain();
+    #[test]
+    fn test_drain() {
+        let mut stack = Stack::new();
+        stack.push(1);
+        stack.push(2);
+        let data = stack.drain();
+        assert_eq!(data, [1, 2]);
         assert!(stack.is_empty());
     }
 
@@ -100,5 +117,15 @@ mod tests {
         stack.push(2);
         let items = into_reversed(stack);
         assert_eq!(items, [2, 1]);
+    }
+
+    #[test]
+    fn test_into_iterator() {
+        let mut stack = Stack::new();
+        stack.push(1);
+        stack.push(2);
+        for item in stack.into_iter() {
+            assert!(item == 1 || item == 2);
+        }
     }
 }
